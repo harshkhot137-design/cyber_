@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vulnerable Client-Side Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 750px; margin: 30px auto; line-height: 1.6; }
+        .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        h3 { margin-top: 0; color: #b00020; }
+    </style>
+</head>
+<body>
+
+    <h2>Client-Side Vulnerability Demo</h2>
+
+    <!-- VULNERABILITY 1: DOM-Based Cross-Site Scripting (XSS) -->
+    <div class="box">
+        <h3>1. DOM-Based XSS (innerHTML)</h3>
+        <input type="text" id="commentInput" placeholder="Enter a comment...">
+        <button onclick="postComment()">Post Comment</button>
+        <div id="commentDisplay"></div>
+    </div>
+
+    <!-- VULNERABILITY 2: Sensitive Data Exposure in Source Code & LocalStorage -->
+    <div class="box">
+        <h3>2. Hardcoded Secrets & Insecure Token Storage</h3>
+        <button onclick="simulateLogin()">Simulate Admin Login</button>
+        <p id="loginStatus"></p>
+    </div>
+
+    <!-- VULNERABILITY 3: Open Redirect -->
+    <div class="box">
+        <h3>3. Client-Side Open Redirect</h3>
+        <p>Redirects automatically if a <code>?redirect=</code> URL parameter is present.</p>
+        <button onclick="testRedirect()">Test Redirect Param</button>
+    </div>
+
+    <!-- VULNERABILITY 4: Reverse Tabnabbing (Unsafe External Link) -->
+    <div class="box">
+        <h3>4. Reverse Tabnabbing (Missing rel="noopener")</h3>
+        <!-- Opening an untrusted external page with target="_blank" without rel="noopener noreferrer" -->
+        <a href="https://example.com" target="_blank">Open External Partner Site</a>
+    </div>
+
+    <!-- VULNERABILITY 5: Insecure Third-Party Script (Missing SRI) -->
+    <!-- Loading external scripts over HTTP or without Subresource Integrity (integrity="sha384-...") -->
+    <script src="http://example.com"></script>
+
+    <script>
+        // VULNERABILITY 2A: Hardcoded API Key in Frontend Source
+        const STRIPE_SECRET_KEY = "sk_live_51MockSecretKeyExposedInHTML998877";
+
+        function postComment() {
+            const userInput = document.getElementById("commentInput").value;
+            // VULNERABILITY 1: Using innerHTML instead of textContent allows arbitrary HTML/JS execution
+            document.getElementById("commentDisplay").innerHTML = "<p>User said: " + userInput + "</p>";
+        }
+
+        function simulateLogin() {
+            // VULNERABILITY 2B: Storing sensitive session tokens in localStorage (accessible via XSS)
+            localStorage.setItem("auth_token", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.admin_session");
+            document.getElementById("loginStatus").innerText = "Token saved to localStorage!";
+        }
+
+        function testRedirect() {
+            const params = new URLSearchParams(window.location.search);
+            const targetUrl = params.get("redirect");
+            if (targetUrl) {
+                // VULNERABILITY 3: Redirecting to an unvalidated URL parameter enables phishing attacks
+                window.location.href = targetUrl;
+            } else {
+                alert("Add ?redirect=https://example.com to the end of your browser URL bar and click again.");
+            }
+        }
+    </script>
+
+</body>
+</html>
